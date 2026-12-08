@@ -37,11 +37,10 @@ jobs:
           VITE_SUPABASE_ANON_KEY: ${{ vars.VITE_SUPABASE_ANON_KEY }}
         run: npm run build
 
-     - name: Add & Sync Capacitor Android
+      - name: Configure & Sync Capacitor Android
         run: |
-          if [ ! -f "capacitor.config.json" ] && [ ! -f "capacitor.config.ts" ]; then
-            npx cap init "MediQ" "com.mediq.app" --web-dir dist
-          fi
+          rm -f capacitor.config.json capacitor.config.ts
+          npx cap init "MediQ" "com.mediq.app" --web-dir dist
           if [ ! -d "android" ]; then
             npx cap add android
           fi
