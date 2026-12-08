@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "buildCommand": "npm install && npm --prefix server install && npm --prefix server run prisma:generate && npm --prefix client install && npm --prefix client run build",
+  "buildCommand": "npm install --include=dev && npm --prefix server install && npm --prefix server run prisma:generate && npm --prefix client install --include=dev && npm --prefix client run build",
   "outputDirectory": "client/dist",
   "routes": [
     { "src": "/api/(.*)", "dest": "/api/index.js" },
