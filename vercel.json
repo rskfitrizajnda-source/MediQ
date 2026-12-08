@@ -2,12 +2,11 @@
   "buildCommand": "npm install && npm --prefix server install && npm --prefix server run prisma:generate && npm --prefix client install && npm --prefix client run build",
   "outputDirectory": "client/dist",
   "functions": {
-    "api/index.js": {
+    "api/[...path].js": {
       "includeFiles": "server/**"
     }
   },
   "rewrites": [
-    { "source": "/api/(.*)", "destination": "/api/index.js" },
-    { "source": "/(.*)", "destination": "/index.html" }
+    { "source": "/((?!api/).*)", "destination": "/index.html" }
   ]
 }
