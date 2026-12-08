@@ -2,8 +2,9 @@ name: Build Android APK
 
 on:
   push:
-    branches: [main]
+    branches: [ main ]
   workflow_dispatch:
+<<<<<<< HEAD
     inputs:
       api_url:
         description: 'URL Backend HTTPS (contoh: https://mediq-web.vercel.app)'
@@ -12,10 +13,13 @@ on:
 
 permissions:
   contents: write
+=======
+>>>>>>> 821174ada250700ad7e72450991c88936c4c91a3
 
 jobs:
   build-apk:
     runs-on: ubuntu-latest
+
     steps:
       - name: Checkout source
         uses: actions/checkout@v4
@@ -23,15 +27,15 @@ jobs:
       - name: Setup Node.js 22
         uses: actions/setup-node@v4
         with:
-          node-version: 22
-          cache: npm
+          node-version: '22'
 
       - name: Setup Java 21
         uses: actions/setup-java@v4
         with:
-          distribution: temurin
-          java-version: 21
+          distribution: 'temurin'
+          java-version: '21'
 
+<<<<<<< HEAD
       - name: Configure pre-installed Android SDK
         run: |
           SDK_DIR="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
@@ -42,41 +46,46 @@ jobs:
             yes | "$SDKMANAGER" --licenses > /dev/null 2>&1 || true
             "$SDKMANAGER" "platforms;android-36" "build-tools;35.0.0" || true
           fi
+=======
+      - name: Accept Android SDK Licenses
+        run: yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --licenses || true
+>>>>>>> 821174ada250700ad7e72450991c88936c4c91a3
 
       - name: Install dependencies
-        run: npm ci
+        run: npm install
 
-      - name: Build web assets and sync Capacitor Android
+      - name: Build web assets
         env:
+<<<<<<< HEAD
           VITE_API_URL: ${{ github.event.inputs.api_url || vars.VITE_API_URL || '' }}
           VITE_SOCKET_URL: ${{ github.event.inputs.api_url || vars.VITE_SOCKET_URL || vars.VITE_API_URL || '' }}
           VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL || '' }}
           VITE_SUPABASE_ANON_KEY: ${{ vars.VITE_SUPABASE_ANON_KEY || '' }}
         run: npm --prefix client run android:sync
+=======
+          VITE_API_URL: ${{ vars.VITE_API_URL }}
+          VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_ANON_KEY: ${{ vars.VITE_SUPABASE_ANON_KEY }}
+        run: npm run build
+
+      - name: Configure & Sync Capacitor Android
+        run: |
+          rm -f capacitor.config.json capacitor.config.ts
+          npx cap init "MediQ" "com.mediq.app" --web-dir dist
+          if [ ! -d "android" ]; then
+            npx cap add android
+          fi
+          npx cap sync android
+>>>>>>> 821174ada250700ad7e72450991c88936c4c91a3
 
       - name: Build Debug APK
-        working-directory: client/android
         run: |
-          sed -i 's/\r$//' gradlew
+          cd android
           chmod +x gradlew
-          ./gradlew assembleDebug --no-daemon
+          ./gradlew assembleDebug
 
-      - name: Prepare APK artifact
-        run: cp client/android/app/build/outputs/apk/debug/app-debug.apk MediQ-app.apk
-
-      - name: Upload APK artifact
+      - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: MediQ-APK
-          path: MediQ-app.apk
-
-      - name: Publish APK to GitHub Release
-        if: github.ref == 'refs/heads/main'
-        uses: softprops/action-gh-release@v2
-        with:
-          tag_name: apk-latest
-          name: MediQ Android APK (Latest)
-          body: |
-            Build APK Android otomatis untuk MediQ.
-            Unduh `MediQ-app.apk` lalu install di HP Android.
-          files: MediQ-app.apk
+          name: MediQ-debug-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
