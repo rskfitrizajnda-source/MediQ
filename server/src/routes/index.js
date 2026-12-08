@@ -5,12 +5,17 @@ const queueController = require('../controllers/queue.controller');
 const patientController = require('../controllers/patient.controller');
 const doctorController = require('../controllers/doctor.controller');
 const clinicController = require('../controllers/clinic.controller');
+const aiController = require('../controllers/ai.controller');
 
 const router = express.Router();
 
-// Auth
+// Auth (Email/Password + Google OAuth via Supabase Auth)
 router.post('/auth/login', authController.login);
+router.post('/auth/google', authController.googleLogin);
 router.get('/auth/me', authenticate, authController.me);
+
+// Machine Learning + AI Triage API (1 endpoint untuk Pasien & Dokter)
+router.post('/ai/triage', aiController.triage);
 
 // Clinic
 router.get('/clinic/polyclinics', clinicController.getPolyclinics);

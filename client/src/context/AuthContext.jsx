@@ -33,8 +33,7 @@ export function AuthProvider({ children }) {
     loadUser();
   }, [token]);
 
-  const login = async (email, password) => {
-    const res = await api.auth.login({ email, password });
+  const applyAuthSession = (res) => {
     if (res.success) {
       localStorage.setItem('mediq_token', res.token);
       setToken(res.token);
@@ -43,6 +42,11 @@ export function AuthProvider({ children }) {
     }
     throw new Error(res.message || 'Login gagal.');
   };
+
+  const login = async (email, password) => applyAuthSession(await api.auth.login({ email, password }));
+
+  const loginWithGoogleToken = async (accessToken) =>
+    applyAuthSession(await api.auth.googleLogin(accessToken));
 
   const logout = () => {
     localStorage.removeItem('mediq_token');
@@ -59,6 +63,7 @@ export function AuthProvider({ children }) {
         role: user?.role,
         loading,
         login,
+        loginWithGoogleToken,
         logout,
       }}
     >
@@ -74,4 +79,3 @@ export function useAuth() {
   }
   return context;
 }
-

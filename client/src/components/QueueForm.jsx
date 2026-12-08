@@ -1,6 +1,7 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { api } from '../services/api';
-import { Building, User, AlertCircle, ArrowRight } from 'lucide-react';
+import AiTriagePanel from './AiTriagePanel';
+import { Building, User, AlertCircle, ArrowRight, Sparkles } from 'lucide-react';
 
 const INITIAL_FORM = {
   nik: '',
@@ -23,6 +24,9 @@ export default function QueueForm({ mode = 'online', onSuccess }) {
   const [form, setForm] = useState(INITIAL_FORM);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
+  const [triageLoading, setTriageLoading] = useState(false);
+  const [triageResult, setTriageResult] = useState(null);
+  const pendingDoctorRef = useRef(null);
 
   useEffect(() => {
     api.clinic
@@ -40,8 +44,41 @@ export default function QueueForm({ mode = 'online', onSuccess }) {
     const poly = polyclinics.find((p) => p.id === polyclinicId);
     const list = poly?.doctors || [];
     setDoctors(list);
-    setDoctorId(list[0]?.id || '');
+    const preferred = pendingDoctorRef.current;
+    pendingDoctorRef.current = null;
+    if (preferred && list.some((d) => d.id === preferred)) {
+      setDoctorId(preferred);
+    } else {
+      setDoctorId(list[0]?.id || '');
+    }
   }, [polyclinicId, polyclinics]);
+
+  const handleAnalyzeComplaint = async () => {
+    setError(null);
+    if (form.complaint.trim().length < 3) {
+      setError('Tuliskan keluhan singkat (minimal 3 karakter) agar dapat dianalisis ML + AI.');
+      return;
+    }
+    setTriageLoading(true);
+    try {
+      const res = await api.ai.triage({ complaint: form.complaint.trim(), mode: 'patient' });
+      if (res.success) setTriageResult(res.data);
+    } catch (err) {
+      setError(err.message || 'Gagal menjalankan analisis triase AI.');
+    } finally {
+      setTriageLoading(false);
+    }
+  };
+
+  const applyTriageRecommendation = (ml) => {
+    if (ml.recommendedPolyclinicId) {
+      pendingDoctorRef.current = ml.recommendedDoctorId || null;
+      setPolyclinicId(ml.recommendedPolyclinicId);
+      if (ml.recommendedPolyclinicId === polyclinicId && ml.recommendedDoctorId) {
+        setDoctorId(ml.recommendedDoctorId);
+      }
+    }
+  };
 
   const setField = (key, value) => setForm((prev) => ({ ...prev, [key]: value }));
 
@@ -223,15 +260,34 @@ export default function QueueForm({ mode = 'online', onSuccess }) {
         </div>
 
         <div>
-          <label className={labelCls}>Keluhan / Gejala Utama {isWalkIn ? '(Opsional)' : ''}</label>
+          <div className="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+            <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider">
+              Keluhan / Gejala Utama {isWalkIn ? '(Opsional)' : ''}
+            </label>
+            <button
+              type="button"
+              onClick={handleAnalyzeComplaint}
+              disabled={triageLoading}
+              className="px-3 py-1 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 rounded-xl text-[11px] font-bold flex items-center gap-1.5 transition-colors disabled:opacity-50"
+            >
+              <Sparkles className="w-3.5 h-3.5 text-indigo-600" />
+              {triageLoading ? 'Menganalisis...' : 'Analisis Keluhan (ML + AI)'}
+            </button>
+          </div>
           <textarea
             rows={2}
-            placeholder="Deskripsikan keluhan medis yang dirasakan..."
+            placeholder="Contoh: Demam tinggi 3 hari, batuk berdahak / Sakit gigi geraham bengkak..."
             value={form.complaint}
             onChange={(e) => setField('complaint', e.target.value)}
             className={inputCls}
           />
         </div>
+
+        <AiTriagePanel
+          result={triageResult}
+          mode="patient"
+          onApplyRecommendation={applyTriageRecommendation}
+        />
       </div>
 
       <button

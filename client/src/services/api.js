@@ -24,7 +24,11 @@ const post = (endpoint, body) =>
 export const api = {
   auth: {
     login: (credentials) => post('/auth/login', credentials),
+    googleLogin: (accessToken) => post('/auth/google', { accessToken }),
     me: () => request('/auth/me'),
+  },
+  ai: {
+    triage: (payload) => post('/ai/triage', payload),
   },
   queues: {
     getToday: (params = {}) => {
