@@ -2,20 +2,13 @@ name: Build Android APK
 
 on:
   push:
-    branches: [main]
+    branches: [ main ]
   workflow_dispatch:
-    inputs:
-      api_url:
-        description: 'URL Backend HTTPS (contoh: https://mediq-api.onrender.com)'
-        required: false
-        default: ''
-
-permissions:
-  contents: write
 
 jobs:
   build-apk:
     runs-on: ubuntu-latest
+
     steps:
       - name: Checkout source
         uses: actions/checkout@v4
@@ -23,8 +16,7 @@ jobs:
       - name: Setup Node.js 22
         uses: actions/setup-node@v4
         with:
-          node-version: 22
-          cache: npm
+          node-version: '22'
 
       - name: Setup Java 21
         uses: actions/setup-java@v4
@@ -36,37 +28,26 @@ jobs:
         run: yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --licenses || true
 
       - name: Install dependencies
-        run: npm ci
+        run: npm install
 
-      - name: Build web assets and sync Capacitor Android
+      - name: Build web assets
         env:
-          VITE_API_URL: ${{ github.event.inputs.api_url || vars.VITE_API_URL || '' }}
-          VITE_SOCKET_URL: ${{ github.event.inputs.api_url || vars.VITE_SOCKET_URL || vars.VITE_API_URL || '' }}
-        run: npm --prefix client run android:sync
+          VITE_API_URL: ${{ vars.VITE_API_URL }}
+          VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_ANON_KEY: ${{ vars.VITE_SUPABASE_ANON_KEY }}
+        run: npm run build
+
+      - name: Sync Capacitor Android
+        run: npx cap sync android
 
       - name: Build Debug APK
-        working-directory: client/android
         run: |
-          sed -i 's/\r$//' gradlew
+          cd android
           chmod +x gradlew
-          ./gradlew assembleDebug --no-daemon
+          ./gradlew assembleDebug
 
-      - name: Prepare APK artifact
-        run: cp client/android/app/build/outputs/apk/debug/app-debug.apk MediQ-app.apk
-
-      - name: Upload APK artifact
+      - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: MediQ-APK
-          path: MediQ-app.apk
-
-      - name: Publish APK to GitHub Release
-        if: github.ref == 'refs/heads/main'
-        uses: softprops/action-gh-release@v2
-        with:
-          tag_name: apk-latest
-          name: MediQ Android APK (Latest)
-          body: |
-            Build APK Android otomatis untuk MediQ.
-            Unduh `MediQ-app.apk` lalu install di HP Android.
-          files: MediQ-app.apk
+          name: MediQ-debug-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
