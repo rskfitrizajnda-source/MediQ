@@ -8,12 +8,13 @@ export default function InstallPWABanner() {
   const [showIOSGuide, setShowIOSGuide] = useState(false);
 
   useEffect(() => {
-    // Jangan tampilkan jika sudah dalam mode aplikasi terpasang (standalone)
+    // Jangan tampilkan jika sudah terpasang (standalone PWA) atau berjalan di APK native Capacitor
+    const isNative = window.Capacitor?.isNativePlatform?.() === true;
     const isStandalone =
       window.matchMedia('(display-mode: standalone)').matches ||
       window.navigator.standalone === true;
 
-    if (isStandalone) {
+    if (isNative || isStandalone) {
       return;
     }
 

@@ -3,10 +3,7 @@
   "version": "1.0.0",
   "description": "MediQ - Smart Clinic Queue & Healthcare Management System",
   "private": true,
-  "workspaces": [
-    "server",
-    "client"
-  ],
+  "workspaces": ["server", "client"],
   "scripts": {
     "dev": "concurrently -n \"SERVER,CLIENT\" -c \"blue.bold,green.bold\" \"npm run server\" \"npm run client\"",
     "start": "npm run dev",
@@ -15,19 +12,9 @@
     "client": "npm --prefix client run dev",
     "db:push": "npm --prefix server run prisma:push",
     "db:seed": "npm --prefix server run prisma:seed",
-    "db:update-emails": "npm --prefix server run update-emails",
     "build": "npm --prefix client run build",
     "package": "bash package_project.sh"
   },
-  "keywords": [
-    "clinic-management",
-    "queue-system",
-    "realtime",
-    "socket.io",
-    "react",
-    "express",
-    "prisma"
-  ],
   "author": "MediQ Team",
   "license": "MIT",
   "devDependencies": {

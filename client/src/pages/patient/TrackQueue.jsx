@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Search, Ticket, ArrowRight, AlertCircle } from 'lucide-react';
+import { Ticket, ArrowRight, AlertCircle } from 'lucide-react';
 import { api } from '../../services/api';
 
 export default function TrackQueue() {
@@ -15,14 +15,10 @@ export default function TrackQueue() {
 
     setError(null);
     setLoading(true);
-
     try {
       const res = await api.queues.track(code.trim());
-      if (res.success && res.data) {
-        navigate(`/patient/ticket/${res.data.bookingCode}`);
-      } else {
-        setError('Antrean dengan kode tersebut tidak ditemukan.');
-      }
+      if (res.success && res.data) navigate(`/patient/ticket/${res.data.bookingCode}`);
+      else setError('Antrean dengan kode tersebut tidak ditemukan.');
     } catch (err) {
       setError(err.message || 'Antrean tidak ditemukan.');
     } finally {
@@ -55,16 +51,14 @@ export default function TrackQueue() {
             <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
               Kode Antrean
             </label>
-            <div className="relative">
-              <input
-                type="text"
-                required
-                placeholder="A-002 atau MED-..."
-                value={code}
-                onChange={(e) => setCode(e.target.value.toUpperCase())}
-                className="w-full px-4 py-3 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500 uppercase font-mono"
-              />
-            </div>
+            <input
+              type="text"
+              required
+              placeholder="A-002 atau MED-..."
+              value={code}
+              onChange={(e) => setCode(e.target.value.toUpperCase())}
+              className="w-full px-4 py-3 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500 uppercase font-mono"
+            />
           </div>
 
           <button
@@ -80,4 +74,3 @@ export default function TrackQueue() {
     </div>
   );
 }
-

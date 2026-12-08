@@ -79,6 +79,14 @@ APK MediQ adalah aplikasi Android yang membungkus frontend; backend Express dan 
 
 Build APK membutuhkan Android SDK dan JDK yang didukung Android Gradle Plugin. APK hanya dapat mengakses backend yang dijangkau HP; gunakan HTTPS untuk deployment, bukan alamat `localhost` komputer.
 
+### Build APK Otomatis via GitHub Actions (Tanpa Android Studio Lokal)
+
+Repository ini menyertakan workflow `.github/workflows/android-apk.yml` yang otomatis membangun `MediQ-app.apk` di server GitHub (JDK 21 + Android SDK):
+
+1. Buka tab **Settings → Secrets and variables → Actions → Variables** di repository GitHub Anda, lalu tambahkan `VITE_API_URL` (contoh: `https://nama-backend.onrender.com`).
+2. Push ke branch `main` atau jalankan workflow **Build Android APK** secara manual dari tab **Actions**.
+3. Unduh file `MediQ-app.apk` dari **Releases (`apk-latest`)** atau **Artifacts** workflow.
+
 ## Persiapan keamanan sebelum rilis
 
 **Jangan gunakan kredensial yang pernah tersimpan di repository publik.** File environment yang ada di versi terbaru sudah dihapus, tetapi penghapusan file tidak menghilangkan isinya dari riwayat Git.

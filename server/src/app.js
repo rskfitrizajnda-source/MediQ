@@ -1,13 +1,7 @@
 const express = require('express');
 const cors = require('cors');
 const morgan = require('morgan');
-
-const authRoutes = require('./routes/auth.routes');
-const queueRoutes = require('./routes/queue.routes');
-const patientRoutes = require('./routes/patient.routes');
-const doctorRoutes = require('./routes/doctor.routes');
-const clinicRoutes = require('./routes/clinic.routes');
-const { errorHandler, notFoundHandler } = require('./middlewares/error.middleware');
+const apiRoutes = require('./routes');
 
 const app = express();
 
@@ -17,7 +11,6 @@ const allowedOrigins = (process.env.CLIENT_URL || 'http://localhost:5173')
   .map((origin) => origin.trim())
   .filter(Boolean);
 
-// Middleware: jangan membuka API ke semua origin di production.
 app.use(cors({
   origin: allowedOrigins,
   methods: ['GET', 'POST', 'PUT', 'DELETE', 'PATCH'],
@@ -30,25 +23,35 @@ if (process.env.NODE_ENV !== 'test') {
   app.use(morgan(process.env.NODE_ENV === 'production' ? 'combined' : 'dev'));
 }
 
-// Health check endpoint
 app.get('/api/health', (req, res) => {
-  res.json({
-    status: 'UP',
-    name: 'MediQ Clinic Management API',
-    version: '1.0.0',
-    timestamp: new Date(),
-  });
+  res.json({ status: 'UP', name: 'MediQ Clinic Management API', version: '1.0.0', timestamp: new Date() });
 });
 
-// Mount Routes
-app.use('/api/auth', authRoutes);
-app.use('/api/queues', queueRoutes);
-app.use('/api/patients', patientRoutes);
-app.use('/api/doctors', doctorRoutes);
-app.use('/api/clinic', clinicRoutes);
+app.use('/api', apiRoutes);
 
-// Error handling
-app.use(notFoundHandler);
-app.use(errorHandler);
+app.use((req, res) => {
+  res.status(404).json({ success: false, message: `Rute '${req.originalUrl}' tidak ditemukan di server MediQ.` });
+});
+
+app.use((err, req, res, next) => {
+  console.error('[Error]:', err);
+
+  let statusCode = err.statusCode || 500;
+  let message = err.message || 'Terjadi kesalahan internal server.';
+
+  if (err.code === 'P1001' || err.code === 'P1002' || /Can't reach database server/i.test(message)) {
+    statusCode = 503;
+    message = 'Tidak dapat terhubung ke database PostgreSQL/Supabase. Pastikan proyek Supabase tidak paused atau cek DATABASE_URL di server/.env.';
+  } else if (err.code === 'P2021') {
+    statusCode = 500;
+    message = 'Tabel database belum tersedia. Jalankan "npm run db:push" dan "npm run db:seed".';
+  }
+
+  res.status(statusCode).json({
+    success: false,
+    message,
+    stack: process.env.NODE_ENV === 'development' ? err.stack : undefined,
+  });
+});
 
 module.exports = app;

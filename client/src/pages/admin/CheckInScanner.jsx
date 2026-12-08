@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { api } from '../../services/api';
 import QRScannerModal from '../../components/QRScannerModal';
 import Badge from '../../components/Badge';
-import { QrCode, CheckCircle, AlertCircle, Keyboard, Clock, User, ArrowRight } from 'lucide-react';
+import { QrCode, CheckCircle, AlertCircle } from 'lucide-react';
 
 export default function CheckInScanner() {
   const [scannerOpen, setScannerOpen] = useState(false);
@@ -19,19 +19,12 @@ export default function CheckInScanner() {
 
     try {
       const res = await api.queues.checkIn(code.trim());
-      if (res.success) {
-        setResult(res);
-      }
+      if (res.success) setResult(res);
     } catch (err) {
       setError(err.message || 'Check-in gagal. Kode tidak valid.');
     } finally {
       setLoading(false);
     }
-  };
-
-  const handleManualSubmit = (e) => {
-    e.preventDefault();
-    processCheckIn(manualCode);
   };
 
   return (
@@ -56,14 +49,20 @@ export default function CheckInScanner() {
         </button>
 
         <div className="relative flex py-2 items-center">
-          <div className="flex-grow border-t border-slate-200"></div>
+          <div className="flex-grow border-t border-slate-200" />
           <span className="flex-shrink mx-4 text-xs font-semibold text-slate-400 uppercase tracking-wider">
             atau ketik kode tiket
           </span>
-          <div className="flex-grow border-t border-slate-200"></div>
+          <div className="flex-grow border-t border-slate-200" />
         </div>
 
-        <form onSubmit={handleManualSubmit} className="flex gap-2 max-w-md mx-auto">
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            processCheckIn(manualCode);
+          }}
+          className="flex gap-2 max-w-md mx-auto"
+        >
           <input
             type="text"
             placeholder="MED-20261008-0001"
@@ -81,7 +80,6 @@ export default function CheckInScanner() {
         </form>
       </div>
 
-      {/* Tampilan Error */}
       {error && (
         <div className="p-4 rounded-2xl bg-rose-50 border border-rose-200 text-rose-700 text-sm flex items-center gap-3">
           <AlertCircle className="w-5 h-5 flex-shrink-0" />
@@ -89,9 +87,8 @@ export default function CheckInScanner() {
         </div>
       )}
 
-      {/* Tampilan Sukses / Hasil Check-in */}
-      {result && result.data && (
-        <div className="bg-white rounded-3xl border border-slate-200/80 shadow-md p-6 sm:p-8 space-y-4 animate-fadeIn">
+      {result?.data && (
+        <div className="bg-white rounded-3xl border border-slate-200/80 shadow-md p-6 sm:p-8 space-y-4">
           <div className="flex items-center gap-3">
             <div className="p-2 bg-emerald-100 text-emerald-600 rounded-xl">
               <CheckCircle className="w-6 h-6" />
@@ -105,15 +102,11 @@ export default function CheckInScanner() {
           <div className="p-4 bg-slate-50 rounded-2xl border border-slate-100 flex justify-between items-center">
             <div>
               <p className="text-[10px] font-bold uppercase text-slate-400">Nomor Antrean</p>
-              <p className="text-4xl font-black font-mono text-primary-600">
-                {result.data.ticketNumber}
-              </p>
+              <p className="text-4xl font-black font-mono text-primary-600">{result.data.ticketNumber}</p>
             </div>
             <div className="text-right">
               <Badge status={result.data.status} />
-              <p className="text-xs text-slate-500 mt-1 font-semibold">
-                {result.data.polyclinic?.name}
-              </p>
+              <p className="text-xs text-slate-500 mt-1 font-semibold">{result.data.polyclinic?.name}</p>
             </div>
           </div>
 
@@ -138,12 +131,7 @@ export default function CheckInScanner() {
         </div>
       )}
 
-      <QRScannerModal
-        isOpen={scannerOpen}
-        onClose={() => setScannerOpen(false)}
-        onScanSuccess={processCheckIn}
-      />
+      <QRScannerModal isOpen={scannerOpen} onClose={() => setScannerOpen(false)} onScanSuccess={processCheckIn} />
     </div>
   );
 }
-

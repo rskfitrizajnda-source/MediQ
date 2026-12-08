@@ -3,6 +3,7 @@ import { Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { useAuth } from './context/AuthContext';
 import Navbar from './components/Navbar';
 import Sidebar from './components/Sidebar';
+import MobileNav from './components/MobileNav';
 import InstallPWABanner from './components/InstallPWABanner';
 
 // Pages
@@ -58,7 +59,7 @@ export default function App() {
       <div className="flex-1 flex">
         {isStaffDashboard && <Sidebar />}
 
-        <main className={`flex-1 ${isStaffDashboard ? 'p-4 sm:p-6 lg:p-8 max-w-7xl' : ''}`}>
+        <main className={`flex-1 pb-20 md:pb-0 ${isStaffDashboard ? 'p-4 sm:p-6 lg:p-8 max-w-7xl' : ''}`}>
           <Routes>
             {/* Halaman Beranda Publik */}
             <Route path="/" element={<Home />} />
@@ -127,6 +128,9 @@ export default function App() {
           </Routes>
         </main>
       </div>
+
+      {/* Navigasi Bawah Khusus Mobile / APK */}
+      <MobileNav />
 
       {/* Banner Pasang Aplikasi di HP (PWA) */}
       <InstallPWABanner />
